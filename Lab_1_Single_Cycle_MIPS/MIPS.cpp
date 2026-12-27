@@ -30,13 +30,6 @@ public:
 
   void ReadWrite(bitset<5> RdReg1, bitset<5> RdReg2, bitset<5> WrtReg, bitset<32> WrtData, bitset<1> WrtEnable)
   {
-    /**
-     * @brief Reads or writes data from/to the Register.
-     *
-     * This function is used to read or write data from/to the register, depending on the value of WrtEnable.
-     * Put the read results to the ReadData1 and ReadData2.
-     */
-    // TODO: implement!
     if (WrtEnable == true)
     {
       if (WrtReg.to_ulong() == 0)
@@ -59,7 +52,7 @@ public:
     if (rfout.is_open())
     {
       rfout << "A state of RF:" << endl;
-      for (int j = 0; j < 32; j++)
+      for (int j{}; j < 32; j++)
       {
         rfout << Registers[j] << endl;
       }
@@ -79,19 +72,6 @@ public:
   bitset<32> ALUresult;
   bitset<32> ALUOperation(bitset<3> ALUOP, bitset<32> oprand1, bitset<32> oprand2)
   {
-    /**
-     * @brief Implement the ALU operation here.
-     *
-     * ALU operation depends on the ALUOP, which are definded as ADDU, SUBU, etc.
-     */
-    // TODO: implement!
-
-    // #define ADDU (1)
-    // #define SUBU (3)
-    // #define AND (4)
-    // #define OR  (5)
-    // #define NOR (7)
-
     switch (ALUOP.to_ulong())
     {
     case (ADDU):
@@ -126,7 +106,7 @@ public:
     IMem.resize(MemSize);
     ifstream imem;
     string line;
-    int i = 0;
+    int i{};
     imem.open("imem.txt");
     if (imem.is_open())
     {
@@ -143,14 +123,6 @@ public:
 
   bitset<32> ReadMemory(bitset<32> ReadAddress)
   {
-    // TODO: implement!
-    /**
-     * @brief Read Instruction Memory (IMem).
-     *
-     * Read the byte at the ReadAddress and the following three byte,
-     * and return the read result.
-     */
-
     Instruction.reset();
     for (int i{}; i < 4; i++)
     {
@@ -174,7 +146,7 @@ public:
     DMem.resize(MemSize);
     ifstream dmem;
     string line;
-    int i = 0;
+    int i{};
     dmem.open("dmem.txt");
     if (dmem.is_open())
     {
@@ -227,7 +199,7 @@ public:
     dmemout.open("dmemresult.txt");
     if (dmemout.is_open())
     {
-      for (int j = 0; j < 1000; j++)
+      for (int j{}; j < 1000; j++)
       {
         dmemout << DMem[j] << endl;
       }
@@ -360,8 +332,6 @@ private:
   bool isLW{};
   bool isSW{};
 
-  // bool isBeq{};
-  // bool isJ{};
 };
 
 bitset<32> Imm_Extend(bitset<16> value_imm)
@@ -382,7 +352,7 @@ int main()
   ALU myALU;
   INSMem myInsMem;
   DataMem myDataMem;
-  bitset<32> PC(0); // 32-bit program counter, initialized to 0
+  bitset<32> PC{};
 
   Decoder myDecoder;
   Instruction_Fields myInstruction_Fields;
@@ -395,12 +365,11 @@ int main()
   bitset<32> MUX_ALUSrc{};
   bitset<32> MUX_MemtoReg{};
 
-  while (1) // TODO: implement!
+  while (1)
   {
     // Fetch: fetch an instruction from myInsMem.
     instr = myInsMem.ReadMemory(PC).to_ulong();
 
-    // If current instruction is "11111111111111111111111111111111", then break; (exit the while loop)
     if (instr == 0xFFFFFFFF)
     {
       break;
@@ -448,7 +417,7 @@ int main()
     else if (myDecoder.isJ)
     {
       bitset<32> PC_plus_4(PC.to_ulong() + 4);
-      bitset<32> new_PC(0);
+      bitset<32> new_PC{};
 
       unsigned long upper_bits = (PC_plus_4.to_ulong() >> 28) & 0xF;
       unsigned long addr_shifted = (myInstruction_Fields.addr.to_ulong() << 2) & 0x0FFFFFFF;
@@ -461,8 +430,7 @@ int main()
       PC = bitset<32>(PC.to_ulong() + 4);
     }
 
-    /**** You don't need to modify the following lines. ****/
-    myRF.OutputRF(); // dump RF;
+    myRF.OutputRF();
   }
   myDataMem.OutputDataMem(); // dump data mem
 

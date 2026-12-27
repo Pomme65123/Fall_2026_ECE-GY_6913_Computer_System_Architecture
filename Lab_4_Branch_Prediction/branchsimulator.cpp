@@ -64,5 +64,3 @@ int main(int argc, char **argv)
 	trace.close();
 	out.close();
 }
-
-// Path: branchsimulator_skeleton_23.cpp

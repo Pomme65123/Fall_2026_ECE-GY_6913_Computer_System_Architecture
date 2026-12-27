@@ -22,4 +22,14 @@
 /Lab_5_Multi_Level_Page_Table/pt_results.txt
 
 /Lab_6_Tomasulo_Algorithm/tomasulosimulator.out
+/Lab_6_Tomasulo_Algorithm/tomasulosimulator.exe
 /Lab_6_Tomasulo_Algorithm/trace.out.txt
+
+/Vector_Simulator/build/
+
+/.vscode/settings.json
+
+*.o
+*.obj
+*.pdb
+*.ilk

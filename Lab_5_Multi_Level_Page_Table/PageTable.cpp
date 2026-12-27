@@ -19,7 +19,7 @@ public:
     DMem.resize(MemSize);
     ifstream dmem;
     string line;
-    int i = 0;
+    int i{};
     dmem.open("pt_initialize.txt");
     if (dmem.is_open())
     {
@@ -75,9 +75,6 @@ int main(int argc, char *argv[])
   string line;
   bitset<14> virtualAddr;
 
-  /*********************************** ↓↓↓ Todo: Implement by you ↓↓↓ ******************************************/
-
-  // Read a virtual address from the PageTable and convert it to the physical address - CSA23
   if (traces.is_open() && tracesout.is_open())
   {
     while (getline(traces, line))

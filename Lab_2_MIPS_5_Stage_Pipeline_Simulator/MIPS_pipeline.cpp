@@ -96,7 +96,7 @@ public:
         {
             rfout << "State of RF (Cycle=" << cycle << ")\t" << endl;
 
-            for (int j = 0; j < 32; j++)
+            for (int j{}; j < 32; j++)
             {
                 rfout << Registers[j] << endl;
             }
@@ -119,7 +119,7 @@ public:
         IMem.resize(MemSize);
         ifstream imem;
         string line;
-        int i = 0;
+        int i{};
         imem.open("imem.txt");
         if (imem.is_open())
         {
@@ -141,7 +141,7 @@ public:
         insmem.append(IMem[ReadAddress.to_ulong() + 1].to_string());
         insmem.append(IMem[ReadAddress.to_ulong() + 2].to_string());
         insmem.append(IMem[ReadAddress.to_ulong() + 3].to_string());
-        Instruction = bitset<32>(insmem); // read instruction memory
+        Instruction = bitset<32>(insmem);
         return Instruction;
     }
 
@@ -158,7 +158,7 @@ public:
         DMem.resize(MemSize);
         ifstream dmem;
         string line;
-        int i = 0;
+        int i{};
         dmem.open("dmem.txt");
         if (dmem.is_open())
         {
@@ -180,7 +180,7 @@ public:
         datamem.append(DMem[Address.to_ulong() + 1].to_string());
         datamem.append(DMem[Address.to_ulong() + 2].to_string());
         datamem.append(DMem[Address.to_ulong() + 3].to_string());
-        ReadData = bitset<32>(datamem); // read data memory
+        ReadData = bitset<32>(datamem);
         return ReadData;
     }
 
@@ -198,7 +198,7 @@ public:
         dmemout.open("dmemresult.txt");
         if (dmemout.is_open())
         {
-            for (int j = 0; j < 1000; j++)
+            for (int j{}; j < 1000; j++)
             {
                 dmemout << DMem[j] << endl;
             }
@@ -392,9 +392,18 @@ int main()
             bool reads_rs = is_r_type || is_lw || is_sw || is_bne;
             bool reads_rt = is_r_type || is_sw || is_bne;
 
-            if (!state.EX.nop && state.EX.rd_mem && state.EX.Wrt_reg_addr.to_ulong() != 0 &&
+            if (!state.EX.nop && state.EX.Wrt_reg_addr.to_ulong() != 0 &&
+                (state.EX.rd_mem || (is_bne && state.EX.wrt_enable)) &&
                 ((reads_rs && state.EX.Wrt_reg_addr == rs) ||
                  (reads_rt && state.EX.Wrt_reg_addr == rt)))
+            {
+                isStall = true;
+            }
+
+            // Branches compare in ID, so wait until in-flight operands reach the register file.
+            if (is_bne && !state.MEM.nop && state.MEM.wrt_enable &&
+                state.MEM.Wrt_reg_addr.to_ulong() != 0 &&
+                (state.MEM.Wrt_reg_addr == rs || state.MEM.Wrt_reg_addr == rt))
             {
                 isStall = true;
             }
@@ -471,7 +480,7 @@ int main()
                     if (newState.EX.Read_data1 != newState.EX.Read_data2)
                     {
                         isBranchTaken = true;
-                        long imm_val = imm.test(15) ? (0xFFFF0000 | imm.to_ulong()) : imm.to_ulong();
+                        unsigned long imm_val = imm.test(15) ? (0xFFFF0000UL | imm.to_ulong()) : imm.to_ulong();
                         branchTarget = bitset<32>(state.IF.PC.to_ulong() + (imm_val << 2));
                     }
                 }

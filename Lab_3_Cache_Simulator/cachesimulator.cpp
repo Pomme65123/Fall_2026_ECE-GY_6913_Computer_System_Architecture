@@ -40,16 +40,7 @@ struct config
     int L2size;
 };
 
-/*********************************** ↓↓↓ Todo: Implement by you ↓↓↓ ******************************************/
-// You need to define your cache class here, or design your own data structure for L1 and L2 cache
-
-/*
-A single cache block:
-    - valid bit (is the data in the block valid?)
-    - dirty bit (has the data in the block been modified by means of a write?)
-    - tag (the tag bits of the address)
-    - data (the actual data stored in the block, in our case, we don't need to store the data)
-*/
+// Only cache metadata is modeled; block data is not stored.
 struct CacheBlock
 {
     // we don't actually need to allocate space for data, because we only need to simulate the cache action
@@ -68,17 +59,12 @@ A CacheSet:
 */
 struct set
 {
-    // tips:
-    // Associativity: eg. resize to 4-ways set associative cache
     vector<CacheBlock> blocks;
     int evict_counter{};
 };
 
-// You can design your own data structure for L1 and L2 cache; just an example here
 class cache
 {
-    // some cache configuration parameters.
-    // cache L1 or L2
 public:
     int l1_num_set{};
     int l1_associativity{};
@@ -241,15 +227,6 @@ public:
 
     auto write(auto addr)
     {
-        /*
-        step 1: select the set in our L1 cache using set index bits
-        step 2: iterate through each way in the current set
-            - If Matching tag and Valid Bit High -> WriteHit!
-                                                    -> Dirty Bit High
-        step 3: Otherwise? -> WriteMiss!
-
-        return WH or WM
-        */
         unsigned int u_addr = addr;
         unsigned int tag{};
         unsigned int idx{};
@@ -268,15 +245,6 @@ public:
 
     auto writeL2(auto addr)
     {
-        /*
-        step 1: select the set in our L2 cache using set index bits
-        step 2: iterate through each way in the current set
-            - If Matching tag and Valid Bit High -> WriteHit!
-                                                 -> Dirty Bit High
-        step 3: Otherwise? -> WriteMiss!
-
-        return {WM or WH, WRITEMEM or NOWRITEMEM}
-        */
         unsigned int u_addr = addr;
         unsigned int tag{};
         unsigned int idx{};
@@ -295,14 +263,6 @@ public:
 
     auto readL1(auto addr)
     {
-        /*
-        step 1: select the set in our L1 cache using set index bits
-        step 2: iterate through each way in the current set
-            - If Matching tag and Valid Bit High -> ReadHit!
-        step 3: Otherwise? -> ReadMiss!
-
-        return RH or RM
-        */
         unsigned int u_addr = addr;
         unsigned int tag{};
         unsigned int idx{};
@@ -321,20 +281,6 @@ public:
 
     auto readL2(auto addr)
     {
-        /*
-        step 1: select the set in our L2 cache using set index bits
-        step 2: iterate through each way in the current set
-            - If Matching tag and Valid Bit High -> ReadHit!
-                                                 -> copy dirty bit
-        step 3: otherwise? -> ReadMiss! -> need to pull data from Main Memory
-        step 4: find a place in L1 for our requested data
-            - case 1: empty way in L1 -> place requested data
-            - case 2: no empty way in L1 -> evict from L1 to L2
-                    - case 2.1: empty way in L2 -> place evicted L1 data there
-                    - case 2.2: no empty way in L2 -> evict from L2 to memory
-
-        return {RM or RH, WRITEMEM or NOWRITEMEM}
-        */
         unsigned int u_addr = addr;
         unsigned int tag2{};
         unsigned int idx2{};
@@ -358,29 +304,6 @@ public:
         return std::make_pair(l2_state, mem_write ? WRITEMEM : NOWRITEMEM);
     }
 };
-
-// // Tips: another example:
-// class CacheSystem
-// {
-//     Cache L1;
-//     Cache L2;
-
-// public:
-//     int L1AcceState, L2AcceState, MemAcceState;
-//     auto read(auto addr) {};
-//     auto write(auto addr) {};
-// };
-// class Cache
-// {
-//     set *CacheSet;
-
-// public:
-//     auto read_access(auto addr) {};
-//     auto write_access(auto addr) {};
-//     auto check_exist(auto addr) {};
-//     auto evict(auto addr) {};
-// };
-/*********************************** ↑↑↑ Todo: Implement by you ↑↑↑ ******************************************/
 
 int main(int argc, char *argv[])
 {
@@ -412,10 +335,6 @@ int main(int argc, char *argv[])
     unsigned int addr;     // the address from the memory trace store in unsigned int;
     bitset<32> accessaddr; // the address from the memory trace store in the bitset;
 
-    /*********************************** ↓↓↓ Todo: Implement by you ↓↓↓ ******************************************/
-    // Implement by you:
-    // initialize the hirearch cache system with those configs
-    // probably you may define a Cache class for L1 and L2, or any data structure you like
     if (cacheconfig.L1blocksize != cacheconfig.L2blocksize)
     {
         printf("please test with the same block size\n");
@@ -431,8 +350,7 @@ int main(int argc, char *argv[])
     if (traces.is_open() && tracesout.is_open())
     {
         while (getline(traces, line))
-        { // read mem access file and access Cache
-
+        {
             istringstream iss(line);
             if (!(iss >> accesstype >> xaddr))
             {
@@ -442,21 +360,8 @@ int main(int argc, char *argv[])
             saddr >> std::hex >> addr;
             accessaddr = bitset<32>(addr);
 
-            // access the L1 and L2 Cache according to the trace;
-            if (accesstype.compare("R") == 0) // a Read request
+            if (accesstype.compare("R") == 0)
             {
-                // Implement by you:
-                //   read access to the L1 Cache,
-                //   and then L2 (if required),
-                //   update the access state variable;
-                //   return: L1AcceState L2AcceState MemAcceState
-
-                // For example:
-                // L1AcceState = cache.readL1(addr); // read L1
-                // if(L1AcceState == RM){
-                //     L2AcceState, MemAcceState = cache.readL2(addr); // if L1 read miss, read L2
-                // }
-                // else{ ... }
                 L1AcceState = c1.readL1(addr);
                 if (L1AcceState == RM)
                 {
@@ -471,18 +376,7 @@ int main(int argc, char *argv[])
                 }
             }
             else
-            { // a Write request
-              // Implement by you:
-              //   write access to the L1 Cache, or L2 / main MEM,
-              //   update the access state variable;
-              //   return: L1AcceState L2AcceState
-
-                // For example:
-                // L1AcceState = cache.writeL1(addr);
-                // if (L1AcceState == WM){
-                //     L2AcceState, MemAcceState = cache.writeL2(addr);
-                // }
-                // else if(){...}
+            {
                 L1AcceState = c1.write(addr);
                 if (L1AcceState == WM)
                 {
@@ -496,11 +390,7 @@ int main(int argc, char *argv[])
                     MemAcceState = NOWRITEMEM;
                 }
             }
-            /*********************************** ↑↑↑ Todo: Implement by you ↑↑↑ ******************************************/
-
-            // Grading: don't change the code below.
-            // We will print your access state of each cycle to see if your simulator gives the same result as ours.
-            tracesout << L1AcceState << " " << L2AcceState << " " << MemAcceState << endl; // Output hit/miss results for L1 and L2 to the output file;
+            tracesout << L1AcceState << " " << L2AcceState << " " << MemAcceState << endl;
         }
         traces.close();
         tracesout.close();
